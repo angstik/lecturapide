@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Lecturapide</title>
+<meta name="description" content="Lis plus vite tes documents et tes mails : groupes de sens en colonne, bloc fixe, guide, mot à mot ou voix accélérée. Tout reste sur ton appareil.">
+<meta name="theme-color" content="#eef2f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10191d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lecturapide">
+<link rel="manifest" href="/lecturapide/manifest.webmanifest">
+<link rel="icon" href="/lecturapide/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/lecturapide/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/lecturapide/style.css">
+<script type="module" src="/lecturapide/js/app.js"></script>
+</head>
+<body>
+
+<main id="library">
+  <header class="masthead"><h1>Lecturapide</h1><button id="install" class="ghost" hidden>Installer</button></header>
+
+  <section class="compose">
+    <label for="paste">Texte à lire</label>
+    <textarea id="paste" rows="7" placeholder="Colle ici un mail, un article, une note…"></textarea>
+    <label class="check"><input type="checkbox" id="mail"> C'est un mail : ignorer les messages cités et la signature</label>
+    <div class="row">
+      <button id="read" class="primary">Lire ce texte</button>
+      <button id="pick">Ouvrir un fichier</button>
+      <input type="file" id="file" accept=".pdf,.docx,.txt,.md,.html,.htm,application/pdf,text/plain,text/html" hidden>
+    </div>
+    <p class="hint">PDF, Word, texte, Markdown ou HTML. Tes textes restent sur cet appareil.</p>
+  </section>
+
+  <section>
+    <h2>Mes textes</h2>
+    <ul id="docs"></ul>
+    <p id="empty" class="hint">Rien pour l'instant. Les textes que tu ouvres s'ajoutent ici, avec ta position de lecture.</p>
+  </section>
+  <p id="ioshint" class="hint" hidden>Pour installer l'app : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p>
+</main>
+
+<div id="reader" hidden>
+  <header class="bar">
+    <button id="back" class="icon" aria-label="Retour à mes textes"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 id="title"></h2>
+    <button id="settings" class="icon" aria-label="Réglages d'affichage et de voix">Aa</button>
+  </header>
+  <div class="modes" role="radiogroup" aria-label="Mode de lecture">
+    <button role="radio" data-mode="column">Colonne</button>
+    <button role="radio" data-mode="block">Bloc fixe</button>
+    <button role="radio" data-mode="guide">Guidé</button>
+    <button role="radio" data-mode="rsvp">Mot à mot</button>
+    <button role="radio" data-mode="voice">Voix</button>
+  </div>
+
+  <div id="stage" hidden>
+    <div id="word" aria-hidden="true"><span id="wl"></span><span id="wp"></span><span id="wr"></span></div>
+    <div id="block" aria-hidden="true" hidden><div></div></div>
+    <p id="context"></p>
+  </div>
+  <article id="text" tabindex="-1"></article>
+  <div id="column" hidden></div>
+
+  <footer class="controls">
+    <p id="note" class="hint" role="status"></p>
+    <div class="track"><input type="range" id="seek" min="0" value="0" aria-label="Position dans le texte"><output id="left"></output></div>
+    <div class="deck">
+      <div class="speed">
+        <button id="slower" class="icon" aria-label="Moins vite">−</button>
+        <output id="speed"></output>
+        <button id="faster" class="icon" aria-label="Plus vite">+</button>
+      </div>
+      <div class="transport">
+        <button id="prev" class="icon" aria-label="Phrase précédente"><svg viewBox="0 0 24 24"><path d="M18 6l-8 6 8 6zM6 6v12"/></svg></button>
+        <button id="play" aria-label="Lire"><svg viewBox="0 0 24 24"><path class="p1" d="M8 5l11 7-11 7z"/><path class="p2" d="M8 5v14M16 5v14"/></svg></button>
+        <button id="next" class="icon" aria-label="Phrase suivante"><svg viewBox="0 0 24 24"><path d="M6 6l8 6-8 6zM18 6v12"/></svg></button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<dialog id="prefs">
+  <h2>Réglages</h2>
+  <label>Taille du texte <input type="range" id="size" min="16" max="34" step="1"></label>
+  <label>Thème <select id="theme"><option value="auto">Selon l'appareil</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
+  <label>Pause après chaque paragraphe (Colonne et Bloc fixe) <select id="blank"><option value="0">Aucune</option><option value="700">Courte (0,7 s)</option><option value="1500">Longue (1,5 s)</option></select></label>
+  <label>Bloc fixe <select id="lines"><option value="1">Une ligne à la fois</option><option value="2">Deux lignes à la fois</option></select></label>
+  <label>Voix <select id="voice"></select></label>
+  <p class="hint">Une voix « en ligne » envoie le texte au service vocal du navigateur. Les autres fonctionnent sur l'appareil.</p>
+  <form method="dialog"><button class="primary">Fermer</button></form>
+</dialog>
+
+<dialog id="done">
+  <h2>Lecture terminée</h2>
+  <dl id="stats"></dl>
+  <form method="dialog" class="row"><button value="library" class="primary">Mes textes</button><button value="again">Relire depuis le début</button></form>
+</dialog>
+
+<div id="toast" role="status" hidden><span></span><button hidden></button></div>
+<noscript>Lecturapide a besoin de JavaScript pour fonctionner.</noscript>
+</body>
+</html>
